@@ -16,6 +16,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(-
   transition: background-color var(--t-base), color var(--t-base), scale var(--t-fast) var(--ease-out);
 }
 .big:hover { box-shadow: inset 0 0 0 999px var(--hover); }
+/* A darker shade doesn't show on midnight blue, so what is on gets lighter. */
+:is(.big.lit, .switch[aria-checked='true'], .btn-primary:not(:disabled)):hover { box-shadow: inset 0 0 0 999px light-dark(rgb(255 255 255 / 12%), rgb(255 255 255 / 25%)); }
 .big:active { scale: 0.97; }
 .big.lit { background: var(--accent-bg); color: var(--on-accent); }
 .big svg { width: 40px; height: 40px; }

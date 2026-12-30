@@ -1,6 +1,6 @@
 [package]
 name = "hairpin"
-version = "0.1.5"
+version = "0.1.6"
 description = "Join your own game server from inside your own home"
 license = "MIT"
 edition = "2021"
