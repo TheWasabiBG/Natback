@@ -1,6 +1,6 @@
 [package]
-name = "hairpin"
-version = "0.1.9"
+name = "natback"
+version = "0.2.0"
 description = "Join your own game server from inside your own home"
 license = "MIT"
 edition = "2021"

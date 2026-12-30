@@ -1291,22 +1291,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hairpin"
-version = "0.1.9"
-dependencies = [
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-single-instance",
- "tokio",
- "ureq",
- "windows 0.61.3",
- "windows-service",
- "winreg 0.55.0",
-]
-
-[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1866,6 +1850,22 @@ dependencies = [
  "serde",
  "thiserror 2.0.27",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "natback"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-single-instance",
+ "tokio",
+ "ureq",
+ "windows 0.61.3",
+ "windows-service",
+ "winreg 0.55.0",
 ]
 
 [[package]]

@@ -8,11 +8,11 @@ use winreg::RegKey;
 
 use crate::rules::{home, parse_ports, Target, Want};
 
-const KEY: &str = r"Software\Hairpin";
+const KEY: &str = r"Software\Natback";
 const VALUE: &str = "Settings";
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// The uninstaller removes the entry with the app's name.
-const NAME: &str = "Hairpin";
+const NAME: &str = "Natback";
 /// Tells a start with Windows from one by hand.
 pub const AUTOSTART: &str = "--autostart";
 
@@ -58,7 +58,7 @@ impl Server {
 impl Settings {
     pub fn check(&self) -> Result<(), Wrong> {
         if self.servers.len() > 32 {
-            return wrong("name", "Hairpin can hold up to 32 servers.");
+            return wrong("name", "Natback can hold up to 32 servers.");
         }
         let mut taken: Vec<(u16, &str)> = Vec::new();
         for s in &self.servers {

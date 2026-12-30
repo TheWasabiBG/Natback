@@ -13,7 +13,7 @@ use winreg::RegKey;
 use crate::rules::{public, Phase};
 
 /// Only administrators can write here. It holds the address taken over, for tidying up after a crash.
-const KEY: &str = r"SOFTWARE\Hairpin";
+const KEY: &str = r"SOFTWARE\Natback";
 const VALUE: &str = "Address";
 
 pub fn lookup() -> Option<Ipv4Addr> {

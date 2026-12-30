@@ -4,7 +4,7 @@ use std::net::Ipv4Addr;
 
 use serde::{Deserialize, Serialize};
 
-pub const PIPE: &str = r"\\.\pipe\hairpin";
+pub const PIPE: &str = r"\\.\pipe\natback";
 /// Every port costs two sockets, and no game needs anywhere near this many.
 const MAX_PORTS: usize = 64;
 const MAX_TARGETS: usize = 32;

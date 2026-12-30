@@ -1,4 +1,4 @@
-Hairpin contains these parts, made by other people. Thank you.
+Natback contains these parts, made by other people. Thank you.
 None of them is changed. Their source code is on crates.io and npmjs.com, under the names below.
 
 adler2 2.0.1: 0BSD OR MIT OR Apache-2.0

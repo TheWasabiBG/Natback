@@ -19,7 +19,7 @@ use windows_service::{define_windows_service, service_dispatcher};
 use crate::rules::PIPE;
 use crate::{net, session};
 
-const NAME: &str = "Hairpin";
+const NAME: &str = "Natback";
 type Res<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
 define_windows_service!(entry, main);
@@ -120,7 +120,7 @@ fn home() -> Res<PathBuf> {
         CoTaskMemFree(Some(text.0.cast()));
         dir?
     };
-    Ok(PathBuf::from(dir).join("Hairpin Service"))
+    Ok(PathBuf::from(dir).join("Natback Service"))
 }
 
 /// A program can hold its file for a moment after Windows says it has stopped.
@@ -138,7 +138,7 @@ pub fn install() -> Res {
     // An older one holds its file open.
     let _ = stop();
     let dir = home()?;
-    let file = dir.join("hairpin-service.exe");
+    let file = dir.join("natback-service.exe");
     std::fs::create_dir_all(&dir)?;
     let app = std::env::current_exe()?;
     patiently(|| std::fs::copy(&app, &file))?;
@@ -160,7 +160,7 @@ pub fn install() -> Res {
         Ok(s) => { s.change_config(&info)?; s }
         Err(_) => m.create_service(&info, access)?,
     };
-    s.set_description("Lets you join your own game server from inside your home, while Hairpin is on.")?;
+    s.set_description("Lets you join your own game server from inside your home, while Natback is on.")?;
     s.update_failure_actions(ServiceFailureActions {
         reset_period: ServiceFailureResetPeriod::After(Duration::from_secs(3600)),
         reboot_msg: None,
@@ -207,14 +207,14 @@ mod tests {
 
     #[test]
     fn the_service_lives_in_program_files() {
-        assert_eq!(home().unwrap(), PathBuf::from(std::env::var("ProgramFiles").unwrap()).join("Hairpin Service"));
+        assert_eq!(home().unwrap(), PathBuf::from(std::env::var("ProgramFiles").unwrap()).join("Natback Service"));
     }
 
     use crate::rules::{Phase, Status, Want};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     use tokio::net::windows::named_pipe::ClientOptions;
 
-    /// As the person at this PC, without administrator rights. Stop an installed Hairpin first.
+    /// As the person at this PC, without administrator rights. Stop an installed Natback first.
     #[tokio::test]
     async fn a_window_can_talk_come_back_and_not_share() {
         let job = tokio::spawn(listen(open_pipe().unwrap()));

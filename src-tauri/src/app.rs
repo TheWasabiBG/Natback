@@ -53,7 +53,7 @@ fn view(app: State<App>) -> View {
 #[tauri::command]
 fn save(settings: Settings, app: State<App>) -> Result<View, Wrong> {
     settings.check()?;
-    settings.save().map_err(|e| Wrong { field: "", message: format!("Windows didn't let Hairpin save that: {e}") })?;
+    settings.save().map_err(|e| Wrong { field: "", message: format!("Windows didn't let Natback save that: {e}") })?;
     app.want.send_replace(settings.want());
     *app.settings.lock().unwrap() = settings;
     Ok(app.view())
@@ -62,7 +62,7 @@ fn save(settings: Settings, app: State<App>) -> Result<View, Wrong> {
 fn show_status(app: &AppHandle, status: Status) {
     let state = app.state::<App>();
     if *state.status.lock().unwrap() == status { return }
-    let tip = if status.phase == Phase::On { "Hairpin: on" } else { "Hairpin: off" };
+    let tip = if status.phase == Phase::On { "Natback: on" } else { "Natback: off" };
     *state.status.lock().unwrap() = status;
     if let Some(tray) = app.tray_by_id(TRAY) {
         let _ = tray.set_tooltip(Some(tip));
@@ -70,7 +70,7 @@ fn show_status(app: &AppHandle, status: Status) {
     let _ = app.emit("view", state.view());
 }
 
-/// Keeps a line to the service open for as long as Hairpin runs. The service lets go of the
+/// Keeps a line to the service open for as long as Natback runs. The service lets go of the
 /// address when it closes.
 async fn link(app: AppHandle, mut want: watch::Receiver<Want>) {
     let mut busy = 0;
@@ -150,12 +150,12 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![view, save])
         .setup(move |app| {
             let items = [
-                MenuItem::with_id(app, "open", "Open Hairpin", true, None::<&str>)?,
+                MenuItem::with_id(app, "open", "Open Natback", true, None::<&str>)?,
                 MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?,
             ];
             TrayIconBuilder::with_id(TRAY)
                 .icon(app.default_window_icon().expect("in tauri.conf.json").clone())
-                .tooltip("Hairpin")
+                .tooltip("Natback")
                 .menu(&Menu::with_items(app, &[&items[0], &items[1]])?)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id().as_ref() {
@@ -173,9 +173,9 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("Hairpin couldn't start")
+        .expect("Natback couldn't start")
         .run(|_, e| {
-            // Closing the window leaves Hairpin in the tray. Quit gives a code; this has none.
+            // Closing the window leaves Natback in the tray. Quit gives a code; this has none.
             if let RunEvent::ExitRequested { api, code: None, .. } = e {
                 api.prevent_exit();
             }

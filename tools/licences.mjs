@@ -8,7 +8,7 @@ const cargo = (...args) => execFileSync('cargo', args, { cwd: 'src-tauri', encod
 const target = 'x86_64-pc-windows-msvc';
 const used = new Set(cargo('tree', '-e', 'normal', '--target', target, '--prefix', 'none', '-f', '{p}').split(/\r?\n/).map((l) => l.split(' ').slice(0, 2).join(' ')));
 const parts = JSON.parse(cargo('metadata', '--format-version', '1', '--filter-platform', target)).packages
-  .filter((p) => p.name !== 'hairpin' && used.has(`${p.name} v${p.version}`))
+  .filter((p) => p.name !== 'natback' && used.has(`${p.name} v${p.version}`))
   .map((p) => ({ name: `${p.name} ${p.version}`, licence: p.license ?? 'see below', dir: dirname(p.manifest_path), own: `tools/licences/${p.name}.txt` }));
 for (const name of ['svelte', '@tauri-apps/api', '@fontsource-variable/geist', '@fontsource-variable/geist-mono']) {
   const dir = join('node_modules', name);
@@ -31,7 +31,7 @@ for (const p of parts) {
 if (bare.length) throw new Error(`Add the licence text to tools/licences for: ${bare.join(', ')}`);
 const line = '='.repeat(80);
 writeFileSync('THIRD-PARTY-LICENCES.txt', [
-  'Hairpin contains these parts, made by other people. Thank you.',
+  'Natback contains these parts, made by other people. Thank you.',
   'None of them is changed. Their source code is on crates.io and npmjs.com, under the names below.', '',
   ...parts.map((p) => `${p.name}: ${p.licence}`),
   ...[...texts].map(([text, names]) => `\n${line}\n${names.join(', ')}\n${line}\n\n${text}`), '',

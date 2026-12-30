@@ -19,7 +19,7 @@
   let tipWarm = 0; // until then, the next tip shows at once
 
   const set = $derived(view?.settings);
-  const title = $derived({ main: 'Hairpin', servers: 'Servers', settings: 'Settings', edit: draft.index < 0 ? 'Add server' : 'Edit server' }[page]);
+  const title = $derived({ main: 'Natback', servers: 'Servers', settings: 'Settings', edit: draft.index < 0 ? 'Add server' : 'Edit server' }[page]);
   const count = $derived(set?.servers.filter((s) => s.on).length ?? 0);
   const said = $derived.by(() => {
     if (!set) return {};
@@ -27,12 +27,12 @@
     if (!count) return { head: 'No server is on', text: 'Turn on at least one server.' };
     return {
       on: { head: 'On', text: `You can join ${count} ${count === 1 ? 'server' : 'servers'} from home.` },
-      noInternet: { bad: true, head: 'No internet', text: 'Hairpin needs it to find your home’s internet address. It keeps trying.' },
-      vpn: { bad: true, head: 'Paused', text: 'The internet stopped while Hairpin was on. If you use a VPN, turn it off, then switch Hairpin off and on.' },
+      noInternet: { bad: true, head: 'No internet', text: 'Natback needs it to find your home’s internet address. It keeps trying.' },
+      vpn: { bad: true, head: 'Paused', text: 'The internet stopped while Natback was on. If you use a VPN, turn it off, then switch Natback off and on.' },
       direct: { bad: true, head: 'Not needed here', text: 'This PC has your internet address itself, with no router in between.' },
-      failed: { bad: true, head: 'Something went wrong', text: 'Windows didn’t accept the address. Switch Hairpin off and on.' },
-      noService: { bad: true, head: 'Not working', text: 'The background part isn’t running. Restart the PC, or install Hairpin again.' },
-      inUse: { bad: true, head: 'In use', text: 'Someone else signed in to this PC is using Hairpin.' },
+      failed: { bad: true, head: 'Something went wrong', text: 'Windows didn’t accept the address. Switch Natback off and on.' },
+      noService: { bad: true, head: 'Not working', text: 'The background part isn’t running. Restart the PC, or install Natback again.' },
+      inUse: { bad: true, head: 'In use', text: 'Someone else signed in to this PC is using Natback.' },
     }[view.phase] ?? { busy: true, head: 'Turning on…', text: 'This takes a few seconds.' };
   });
 
@@ -192,7 +192,7 @@
       <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>
     </button>
   {/if}
-  <button class="icon-btn" aria-label="Close. Hairpin stays by the clock." data-tip="Close" onclick={() => backend.close()}>
+  <button class="icon-btn" aria-label="Close. Natback stays by the clock." data-tip="Close" onclick={() => backend.close()}>
     <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
   </button>
 </header>
@@ -222,7 +222,7 @@
           {@render toggle('Advanced', set.advanced, (n) => (n.advanced = !n.advanced))}</div>
       </div>
       {#if wrong}{@render problem()}{/if}
-      <p class="hint">To quit, right-click Hairpin by the clock.</p>
+      <p class="hint">To quit, right-click Natback by the clock.</p>
     {:else if page === 'servers'}
       {@render list()}
     {:else if !set.servers.length}
@@ -233,7 +233,7 @@
       </div>
     {:else}
       <div class={['power', { compact: set.advanced }]}>
-        <button class={['big', { busy: said.busy, lit: set.on && !said.bad && count > 0 }]} role="switch" aria-checked={set.on} aria-label="Hairpin" onclick={() => save((n) => (n.on = !n.on))}>
+        <button class={['big', { busy: said.busy, lit: set.on && !said.bad && count > 0 }]} role="switch" aria-checked={set.on} aria-label="Natback" onclick={() => save((n) => (n.on = !n.on))}>
           <svg viewBox="0 0 16 16"><path d="M8 2v6M4.5 4.2a5.2 5.2 0 1 0 7 0" /></svg>
         </button>
         {@render words()}

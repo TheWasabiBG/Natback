@@ -1,11 +1,11 @@
-# Hairpin: the plan
+# Natback: the plan
 
 Status: approved on 30 December 2026.
 
 ## What it is for
 
 Some routers don't let you reach your own internet address from inside your home. Friends can join your game
-server, but you can't. Hairpin runs on the PC you play on, and lets you join with the same address your friends use.
+server, but you can't. Natback runs on the PC you play on, and lets you join with the same address your friends use.
 
 Tested on 30 December 2026 with Astroneer (Steam): joining from home worked, and stopped working when the test was
 switched off. The finished app was then tried with the same game, and worked. Switching off by quitting, a crash of the
@@ -18,17 +18,17 @@ window and a crash of the service all gave the address back.
 - **Permission:** Windows asks once, when installing.
 - **Pop-up:** a small window of one size, with only a close button.
 - **Start with Windows** and **Start minimized** are settings.
-- **Closing the window** keeps Hairpin running in the tray. Quit is in the tray.
+- **Closing the window** keeps Natback running in the tray. Quit is in the tray.
 - **Language:** Rust.
-- **Licence:** MIT. **Name:** Hairpin.
+- **Licence:** MIT. **Name:** Natback.
 
-- The window is made with Tauri and Svelte. Hairpin is its own project and shares nothing with other apps.
+- The window is made with Tauri and Svelte. Natback is its own project and shares nothing with other apps.
 - UDP and TCP are both passed on for every port, so nobody has to know which one their game uses.
-- Several servers can be on at once. Two that are on can't share a port, and Hairpin says so.
+- Several servers can be on at once. Two that are on can't share a port, and Natback says so.
 - The internet address comes from api.ipify.org, is checked again regularly, and is followed when it changes.
-- On another network, such as a phone hotspot, Hairpin lets go of the home's address, so the normal way works there.
+- On another network, such as a phone hotspot, Natback lets go of the home's address, so the normal way works there.
 - Start with Windows is off until the user turns it on.
-- Hairpin's own code. Retroflect does a different job and has a GPL licence, so nothing is taken from it.
+- Natback's own code. Retroflect does a different job and has a GPL licence, so nothing is taken from it.
 
 ## How it works inside
 
@@ -66,7 +66,7 @@ Times and curves are named in `src/calm.css`; the movements are in `src/app.css`
   colour changes at once. All of this is in `src/theme.js`. The button's moon grows into a sun meanwhile, and its
   rays come one by one, clockwise.
 - With Reduce Motion on in Windows, nothing moves; `calm.css` does this for the whole window.
-- Hairpin has no dialogs, menus, drawers, carousels, drag gestures, foldable parts, long pages or passwords, so it has no
+- Natback has no dialogs, menus, drawers, carousels, drag gestures, foldable parts, long pages or passwords, so it has no
   motion for them.
 
 ## Ways considered

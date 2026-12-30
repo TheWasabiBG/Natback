@@ -6,7 +6,7 @@
   --font: 'Geist Variable', 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, Consolas, monospace;
 
-  /* Hairpin's own colours: midnight blue with neon green, or white with light blue and a clear blue, because
+  /* Natback's own colours: midnight blue with neon green, or white with light blue and a clear blue, because
      neon can't be seen on white. light-dark(light theme, dark theme) */
   --accent: light-dark(#1d4ed8, #4dff88); /* words, icons, lines */
   --accent-bg: light-dark(#1d4ed8, #4dff88); /* filled button */
