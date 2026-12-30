@@ -14,6 +14,7 @@ use crate::rules::{Phase, Running, Status, Target, Want};
 
 const TICK: Duration = Duration::from_secs(2);
 const RECHECK: Duration = Duration::from_secs(300);
+/// Only for when the internet is away. Every other problem waits for RECHECK, a switch or a new network.
 const RETRY: Duration = Duration::from_secs(10);
 const MAX_LINE: u64 = 64 * 1024;
 
@@ -65,13 +66,13 @@ pub async fn run(stream: impl AsyncRead + AsyncWrite + Unpin, host: Host) {
             () = &mut reader => break,
             got = async { lookup.as_mut().unwrap().await }, if lookup.is_some() => {
                 lookup = None;
-                due = Instant::now() + RETRY;
+                due = Instant::now() + RECHECK;
                 match got.ok().flatten() {
                     Some(ip) if refused == Some(ip) => problem = Some(Phase::Vpn),
                     Some(ip) => {
                         fails = 0;
                         match &mut active {
-                            Some(a) if a.ip == ip => (a.checked, due) = (true, Instant::now() + RECHECK),
+                            Some(a) if a.ip == ip => a.checked = true,
                             _ if !want.on => {}
                             _ => {
                                 active = None;
@@ -93,12 +94,12 @@ pub async fn run(stream: impl AsyncRead + AsyncWrite + Unpin, host: Host) {
                             if fails > 1 {
                                 (refused, problem, fails) = (Some(a.ip), Some(Phase::Vpn), 0);
                                 active = None;
-                                due += RETRY;
+                                due += RECHECK;
                             }
                         }
                         // The internet is away for a moment; the game may well not notice.
-                        Some(_) => {}
-                        None => problem = Some(Phase::NoInternet),
+                        Some(_) => due = Instant::now() + RETRY,
+                        None => (problem, due) = (Some(Phase::NoInternet), Instant::now() + RETRY),
                     },
                 }
             }
@@ -282,5 +283,20 @@ mod tests {
             let end = timeout(Duration::from_secs(5), w.0.next_line()).await.expect("still going");
             assert!(matches!(end, Ok(None) | Err(_)));
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_lasting_problem_doesnt_keep_asking() {
+        static ASKED: AtomicUsize = AtomicUsize::new(0);
+        let host = Host {
+            lookup: || { ASKED.fetch_add(1, Ordering::SeqCst); Some(FRONT) },
+            hold: |_| Err(Phase::Direct),
+            network: String::new,
+        };
+        let mut w = Window::open(host);
+        w.ask(true, 45993).await;
+        w.until(Phase::Direct).await;
+        tokio::time::sleep(Duration::from_secs(240)).await;
+        assert_eq!(ASKED.load(Ordering::SeqCst), 1);
     }
 }

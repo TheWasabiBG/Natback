@@ -34,13 +34,14 @@ Only your PC sees this change. Nothing is opened to the internet, and your frien
 
 - While it's on, anything else on this PC that uses your home's internet address reaches this PC instead of your router.
   Use home addresses for those, or switch Hairpin off.
-- It works on Windows 10 and 11. Phones and consoles can't use it.
+- It's made for Windows 10 and 11, and has been tried on 11. Phones and consoles can't use it.
 - The port must be the same inside and outside your home.
 - Hairpin only works with IPv4 addresses.
 - With a VPN on, Hairpin may pause itself, so that it doesn't break the VPN.
 - Microsoft Store versions of games may not work, because Windows restricts them.
-- To find your internet address, Hairpin asks [api.ipify.org](https://www.ipify.org) when it's switched on, every five
-  minutes while it's on, and when your network changes. It sends nothing else anywhere.
+- To find your internet address, Hairpin asks [api.ipify.org](https://www.ipify.org) when you switch it on, every five
+  minutes while it's on, and when your network changes. While the internet is away it tries every ten seconds. It sends
+  nothing else anywhere.
 
 ## Tried with
 

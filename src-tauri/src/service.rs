@@ -123,13 +123,25 @@ fn home() -> Res<PathBuf> {
     Ok(PathBuf::from(dir).join("Hairpin Service"))
 }
 
+/// A program can hold its file for a moment after Windows says it has stopped.
+fn patiently<T>(mut job: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+    for _ in 0..50 {
+        match job() {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => std::thread::sleep(Duration::from_millis(100)),
+            done => return done,
+        }
+    }
+    job()
+}
+
 pub fn install() -> Res {
     // An older one holds its file open.
     let _ = stop();
     let dir = home()?;
     let file = dir.join("hairpin-service.exe");
     std::fs::create_dir_all(&dir)?;
-    std::fs::copy(std::env::current_exe()?, &file)?;
+    let app = std::env::current_exe()?;
+    patiently(|| std::fs::copy(&app, &file))?;
     let info = ServiceInfo {
         name: NAME.into(),
         display_name: NAME.into(),
@@ -176,7 +188,8 @@ pub fn uninstall() -> Res {
     let _ = stop();
     net::tidy();
     net::forget();
-    let _ = std::fs::remove_dir_all(home()?);
+    let dir = home()?;
+    let _ = patiently(|| std::fs::remove_dir_all(&dir));
     manager(ServiceManagerAccess::CONNECT)?.open_service(NAME, ServiceAccess::DELETE)?.delete()?;
     Ok(())
 }
@@ -184,6 +197,13 @@ pub fn uninstall() -> Res {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_still_in_use_is_waited_for() {
+        let mut tries = 0;
+        let done = patiently(|| { tries += 1; if tries < 3 { Err(std::io::ErrorKind::PermissionDenied.into()) } else { Ok(tries) } });
+        assert_eq!(done.unwrap(), 3);
+    }
 
     #[test]
     fn the_service_lives_in_program_files() {

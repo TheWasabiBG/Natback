@@ -19,6 +19,9 @@ windows = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkMana
 windows-service = "0.8"
 winreg = "0.55"
 
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+
 [profile.release]
 opt-level = "s"
 lto = true
