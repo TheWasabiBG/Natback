@@ -1,4 +1,4 @@
-**New in this version:** the X now opens a page where you choose between Minimize and Quit.
+**New in this version:** the X now opens a page where you choose between Quit and Minimize, and the icon has calmer colours.
 
 **Download the `setup.exe` file below** and run it on the PC you play on, not on the server. If you already have Natback, quit it by the clock first, then run this one over it.
 
