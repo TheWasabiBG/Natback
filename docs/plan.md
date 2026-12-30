@@ -63,7 +63,8 @@ Times and curves are named in `src/calm.css`; the movements are in `src/app.css`
 - Only position, size and opacity move. Nothing uses `transition: all`.
 - The theme button fades the whole window from one theme to the other in 350 ms, as one picture; fading every colour was
   jerky. A click meanwhile ends the fade and still counts. When Windows itself changes between light and dark, every
-  colour changes at once. All of this is in `src/theme.js`. The button's moon grows into a sun meanwhile, and back.
+  colour changes at once. All of this is in `src/theme.js`. The button's moon grows into a sun meanwhile, and its
+  rays come one by one, clockwise.
 - With Reduce Motion on in Windows, nothing moves; `calm.css` does this for the whole window.
 - Hairpin has no dialogs, menus, drawers, carousels, drag gestures, foldable parts, long pages or passwords, so it has no
   motion for them.
