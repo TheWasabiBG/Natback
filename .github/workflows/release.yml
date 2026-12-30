@@ -1,0 +1,28 @@
+# A tag such as v0.2.1 tests the app, builds the installer and publishes it with the text in docs/release-notes.md.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The tag must match the version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --locked -- --include-ignored
+        working-directory: src-tauri
+      - run: npm run release
+      - run: gh release create "$GITHUB_REF_NAME" release/*-setup.exe --verify-tag --title "Natback ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
