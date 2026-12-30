@@ -1,0 +1,199 @@
+<script>
+  import backend from './backend.js';
+
+  let view = $state(null);
+  let page = $state('main'); // main, servers, edit, settings
+  let back = 'main';
+  let draft = $state({ index: -1, name: '', address: '', ports: '' });
+  let wrong = $state(null);
+  let sure = $state(false);
+
+  const set = $derived(view?.settings);
+  const title = $derived({ main: 'Hairpin', servers: 'Servers', settings: 'Settings', edit: draft.index < 0 ? 'Add server' : 'Edit server' }[page]);
+  const count = $derived(set?.servers.filter((s) => s.on).length ?? 0);
+  const said = $derived.by(() => {
+    if (!set) return {};
+    if (!set.on) return { head: 'Off', text: 'Turn it on to join your servers from home.' };
+    if (!count) return { head: 'No server is on', text: 'Turn on at least one server.' };
+    return {
+      on: { head: 'On', text: `You can join ${count} ${count === 1 ? 'server' : 'servers'} from home.` },
+      noInternet: { bad: true, head: 'No internet', text: 'Hairpin needs it to find your home’s internet address. It keeps trying.' },
+      vpn: { bad: true, head: 'Paused', text: 'The internet stopped while Hairpin was on. If you use a VPN, turn it off, then switch Hairpin off and on.' },
+      direct: { bad: true, head: 'Not needed here', text: 'This PC has your internet address itself, with no router in between.' },
+      failed: { bad: true, head: 'Something went wrong', text: 'Windows didn’t accept the address. Switch Hairpin off and on.' },
+      noService: { bad: true, head: 'Not working', text: 'The background part isn’t running. Restart the PC, or install Hairpin again.' },
+      inUse: { bad: true, head: 'In use', text: 'Someone else signed in to this PC is using Hairpin.' },
+    }[view.phase] ?? { busy: true, head: 'Turning on…', text: 'This takes a few seconds.' };
+  });
+
+  backend.listen((v) => (view = v)).then(() => backend.view()).then((v) => (view = v));
+
+  async function save(change) {
+    const next = $state.snapshot(set);
+    change(next);
+    try {
+      view = await backend.save(next);
+      wrong = null;
+      return true;
+    } catch (e) {
+      wrong = e?.message ? e : { field: '', message: String(e) };
+      return false;
+    }
+  }
+  const many = (ports) => /[-,]/.test(ports);
+  function go(to) {
+    [page, wrong, sure] = [to, null, false];
+  }
+  function edit(index) {
+    back = page;
+    const s = set.servers[index];
+    draft = { index, name: s?.name ?? '', address: s?.address ?? '', ports: s?.ports ?? '' };
+    go('edit');
+  }
+  async function submit(e) {
+    e.preventDefault();
+    const { index, name, address, ports } = draft;
+    const server = { name: name.trim(), address: address.trim(), ports: ports.trim(), on: set.servers[index]?.on ?? true };
+    if (await save((s) => { if (index < 0) s.servers.push(server); else s.servers[index] = server; })) go(back);
+    else document.getElementById(wrong.field)?.focus();
+  }
+  async function remove() {
+    if (!sure) return (sure = true);
+    const { index } = draft;
+    if (await save((s) => s.servers.splice(index, 1))) go(back);
+  }
+  function key(e) {
+    if (e.key !== 'Escape') return;
+    if (page === 'main') backend.close();
+    else go(page === 'edit' ? back : 'main');
+  }
+  function stateOf(i) {
+    const r = view.running[i];
+    if (!set.on || !set.servers[i].on) return { text: 'Off' };
+    if (r?.blocked.length) return { bad: true, text: `Port taken: ${r.blocked.join(', ')}` };
+    return { playing: r?.playing, text: r?.playing ? 'Playing now' : r ? 'Ready' : '' };
+  }
+</script>
+
+<svelte:window onkeydown={key} oncontextmenu={(e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }} />
+
+{#snippet toggle(label, on, change)}
+  <button class="switch" role="switch" aria-checked={on} aria-label={label} onclick={() => save(change)}></button>
+{/snippet}
+
+{#snippet words()}
+  <div class="words" aria-live="polite">
+    <h2>{said.head}</h2>
+    <p class="hint" class:problem={said.bad}>{said.text}</p>
+  </div>
+{/snippet}
+
+{#snippet problem()}
+  <p class="field-error" role="alert">{wrong?.message ?? ''}</p>
+{/snippet}
+
+{#snippet field(id, label, hint, example)}
+  <div class="field">
+    <label for={id}>{label}</label>
+    <!-- svelte-ignore a11y_autofocus -->
+    <input {id} class:mono={id !== 'name'} bind:value={draft[id]} placeholder={example} maxlength={id === 'ports' ? 200 : 60}
+      autocomplete="off" spellcheck="false" autofocus={id === 'name' && draft.index < 0}
+      aria-invalid={wrong?.field === id} aria-describedby="{id}-help" oninput={() => (wrong = null)} />
+    {#if wrong?.field === id}<p id="{id}-help" class="field-error" role="alert">{wrong.message}</p>
+    {:else if hint}<p id="{id}-help" class="hint">{hint}</p>{/if}
+  </div>
+{/snippet}
+
+{#snippet list()}
+  {#if set.servers.length}
+    <div class="list">
+      {#each set.servers as s, i}
+        {@const now = stateOf(i)}
+        <div class="line">
+          <button class="open" onclick={() => edit(i)} aria-label="Edit {s.name}">
+            <span class="name cut">{s.name}</span>
+            <span class="hint cut num">{s.address}, {many(s.ports) ? 'ports' : 'port'} {s.ports}</span>
+            {#if now.bad || (set.advanced && now.playing)}<span class="state" class:problem={now.bad}>{now.text}</span>{/if}
+          </button>
+          {#if !now.bad && !set.advanced}<span class="state">{now.text}</span>{/if}
+          {#if set.advanced}{@render toggle(s.name, s.on, (n) => (n.servers[i].on = !s.on))}{/if}
+        </div>
+      {/each}
+    </div>
+  {:else}
+    <p class="hint empty">No servers yet.</p>
+  {/if}
+  {#if wrong}{@render problem()}{/if}
+  <div><button class="btn" onclick={() => edit(-1)}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Add server
+  </button></div>
+{/snippet}
+
+<header class="bar" data-tauri-drag-region>
+  {#if page !== 'main'}
+    <button class="icon" aria-label="Back" title="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
+      <svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5" /></svg>
+    </button>
+  {/if}
+  <h1>{title}</h1>
+  {#if page === 'main'}
+    <button class="icon" aria-label="Settings" title="Settings" onclick={() => go('settings')}>
+      <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>
+    </button>
+  {/if}
+  <button class="icon" aria-label="Close. Hairpin stays by the clock." title="Close" onclick={() => backend.close()}>
+    <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+  </button>
+</header>
+
+{#if set}
+  <main>
+    {#if page === 'edit'}
+      <form onsubmit={submit} novalidate>
+        {@render field('name', 'Name', '', 'Astroneer')}
+        {@render field('address', 'Home address', 'The address of the PC the server runs on.', '192.168.1.20')}
+        {@render field('ports', 'Port', 'For more than one: 2456-2457, 27015', '8777')}
+        {#if wrong && !['name', 'address', 'ports'].includes(wrong.field)}{@render problem()}{/if}
+        <div class="end">
+          {#if draft.index >= 0}<button type="button" class="btn btn-danger" onclick={remove}>{sure ? 'Really remove?' : 'Remove'}</button>{/if}
+          <button class="btn btn-primary push">{draft.index < 0 ? 'Add server' : 'Save'}</button>
+        </div>
+      </form>
+    {:else if page === 'settings'}
+      <div class="list">
+        <div><span class="grow"><span class="name">Start with Windows</span></span>
+          {@render toggle('Start with Windows', set.startWithWindows, (n) => (n.startWithWindows = !n.startWithWindows))}</div>
+        <div><span class="grow"><span class="name">Start minimized</span><span class="hint">When Windows starts it, it opens by the clock, without a window.</span></span>
+          {@render toggle('Start minimized', set.startMinimized, (n) => (n.startMinimized = !n.startMinimized))}</div>
+        <div><span class="grow"><span class="name">Advanced</span><span class="hint">Gives each server its own switch.</span></span>
+          {@render toggle('Advanced', set.advanced, (n) => (n.advanced = !n.advanced))}</div>
+      </div>
+      {#if wrong}{@render problem()}{/if}
+      <p class="hint">To quit, right-click Hairpin by the clock.</p>
+    {:else if page === 'servers'}
+      {@render list()}
+    {:else if !set.servers.length}
+      <div class="power">
+        <div class="words"><h2>Add your first server</h2>
+          <p class="hint">Then you can join it from home with the same address your friends use.</p></div>
+        <button class="btn btn-primary first" onclick={() => edit(-1)}>Add server</button>
+      </div>
+    {:else if set.advanced}
+      <div class="top"><div class="grow">{@render words()}</div>
+        {@render toggle('Hairpin', set.on, (n) => (n.on = !n.on))}</div>
+      {@render list()}
+    {:else}
+      <div class="power">
+        <button class="big" class:busy={said.busy} class:lit={set.on && !said.bad && count > 0} role="switch" aria-checked={set.on} aria-label="Hairpin" onclick={() => save((n) => (n.on = !n.on))}>
+          <svg viewBox="0 0 16 16"><path d="M8 2v6M4.5 4.2a5.2 5.2 0 1 0 7 0" /></svg>
+        </button>
+        {@render words()}
+      </div>
+      {#if wrong}{@render problem()}{/if}
+      <div class="list"><button class="line" onclick={() => go('servers')}>
+        <span class="grow name">Servers</span><span class="state num">{set.servers.length}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+      </button></div>
+    {/if}
+  </main>
+{/if}

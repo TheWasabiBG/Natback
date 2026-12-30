@@ -1,0 +1,228 @@
+/* Calm UI starter styles. Load the fonts yourself, or the system's font is used.
+   Follows the system's light or dark; <html data-theme="light"> or "dark" fixes one. */
+:root {
+  color-scheme: light dark;
+
+  --font: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, Consolas, monospace;
+
+  /* Your accent: light-dark(light theme, dark theme) */
+  --accent: light-dark(#0c6b50, #5ee0b5); /* words, icons, lines */
+  --accent-bg: light-dark(#0f7a5b, #5ee0b5); /* filled button */
+  --on-accent: light-dark(#ffffff, #141414); /* words on it */
+
+  /* Text */
+  --fs-xs: 0.75rem;
+  --fs-md: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.125rem;
+  --fs-2xl: 1.5rem;
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-strong: 600;
+  --lh-tight: calc(4 / 3);
+  --lh-text: 1.5;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --pad-ctl: 12px; /* only inside boxes, small buttons, rows and messages */
+  --card-pad: var(--sp-5);
+
+  /* Sizes and corners */
+  --ctl: 40px;
+  --ctl-sm: 32px;
+  --page: 1280px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 16px;
+
+  /* Surfaces, lowest first */
+  --side: light-dark(#ededed, #0e0e0e);
+  --bg: light-dark(#f7f7f7, #131313);
+  --surface: light-dark(#ffffff, #1b1b1b);
+  --elevated: light-dark(#ffffff, #242424);
+  --inset: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 4%));
+  --field: light-dark(#f7f7f7, #141414);
+  --interactive: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 9%));
+  --hover: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 5%));
+  --press: light-dark(rgb(0 0 0 / 9%), rgb(255 255 255 / 9%));
+  --scrim: light-dark(rgb(0 0 0 / 36%), rgb(0 0 0 / 60%));
+  --shadow: 0 12px 32px light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 28%));
+
+  /* Words and lines */
+  --text: light-dark(#171717, #ebebeb);
+  --text-2: light-dark(#505050, #a8a8a8);
+  --text-3: light-dark(#5e5e5e, #979797);
+  --card-line: light-dark(rgb(0 0 0 / 8%), transparent);
+  --border: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 9%));
+  --divider: light-dark(#e8e8e8, rgb(255 255 255 / 7%));
+  --field-line: light-dark(#8a8a8a, #787878);
+
+  /* States */
+  --ok: light-dark(#1f6b42, #8cc4a0);
+  --warn: light-dark(#765010, #d3b67f);
+  --warn-soft: light-dark(#faf4e6, rgb(211 182 127 / 9%));
+  --danger: light-dark(#ae2a20, #e59b93);
+  --danger-soft: light-dark(#fbeeec, rgb(229 155 147 / 10%));
+  --danger-bg: light-dark(#ae2a20, #c2483f);
+
+  /* Motion */
+  --t-instant: 100ms;
+  --t-fast: 150ms;
+  --t-base: 200ms;
+  --t-moderate: 250ms;
+  --t-large: 350ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+@media (pointer: coarse) {
+  :root { --ctl: 44px; --ctl-sm: 40px; }
+}
+@media (max-width: 520px) {
+  :root { --card-pad: var(--sp-4); }
+}
+
+*, *::before, *::after { box-sizing: border-box; scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fw-normal) var(--fs-md) / var(--lh-text) var(--font);
+}
+h1, h2, p { margin: 0; overflow-wrap: anywhere; }
+h1, h2 { font-weight: var(--fw-strong); line-height: var(--lh-tight); }
+h1 { font-size: var(--fs-2xl); }
+h2 { font-size: var(--fs-xl); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Layout: things never space themselves, the .stack or .row around them does. */
+.page { max-width: var(--page); margin-inline: auto; padding: var(--sp-5) var(--sp-4); }
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+.stack.sections { gap: var(--sp-6); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.grow { flex: 1 1 0; min-width: 0; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+}
+.hint { color: var(--text-2); }
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+.cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--ctl);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--interactive);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: box-shadow var(--t-fast), scale var(--t-fast) var(--ease-out);
+}
+.btn:hover:not(:disabled) { box-shadow: inset 0 0 0 999px var(--hover); }
+.btn:active:not(:disabled) { box-shadow: inset 0 0 0 999px var(--press); scale: 0.97; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-primary { background-color: var(--accent-bg); color: var(--on-accent); font-weight: var(--fw-strong); }
+.btn-ghost { background-color: transparent; }
+.btn-danger { color: var(--danger); }
+dialog .actions > .btn-danger:last-child { background-color: var(--danger-bg); color: #ffffff; }
+.btn-sm { min-height: var(--ctl-sm); padding: 0 var(--pad-ctl); border-radius: var(--radius-sm); }
+
+/* Text boxes and dropdowns look the same. */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.field label { font-weight: var(--fw-medium); }
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ctl);
+  padding: 0 var(--pad-ctl);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background-color: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+:is(input, textarea).mono { font-family: var(--font-mono); }
+textarea { padding-block: var(--sp-2); }
+select {
+  appearance: none;
+  padding-right: calc(var(--pad-ctl) + 16px + var(--sp-2));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--pad-ctl) center;
+  background-size: 16px;
+}
+option { background-color: var(--elevated); color: var(--text); }
+::placeholder { color: var(--text-3); opacity: 1; }
+[type='checkbox'], [type='radio'], [type='range'] { accent-color: var(--accent-bg); }
+:is(input, select, textarea)[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-weight: var(--fw-medium); }
+@media (pointer: coarse) {
+  :is(input:not([type='checkbox'], [type='radio']), select, textarea) { font-size: var(--fs-lg); }
+}
+
+/* Messages: <p class="notice warn"><svg …/><span class="grow">…</span></p>, with an icon as well as a colour. */
+.notice {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--pad-ctl) var(--sp-4) var(--pad-ctl) calc(var(--sp-4) + 16px + var(--sp-2));
+  border-radius: var(--radius);
+  background: var(--inset);
+}
+/* Level with the first line. */
+.notice > svg { position: absolute; left: var(--sp-4); top: calc(var(--pad-ctl) + (1.5em - 16px) / 2); width: 16px; height: 16px; color: var(--text-2); }
+.notice > .grow { flex-basis: 200px; }
+.notice:has(> .btn) > svg { top: calc(var(--pad-ctl) + (var(--ctl-sm) - 16px) / 2); }
+@media (max-width: 520px) {
+  .notice:has(> .btn) > svg { top: calc(var(--pad-ctl) + (1.5em - 16px) / 2); }
+  .notice:has(> .btn) > .grow { flex-basis: 100%; }
+}
+.notice.ok > svg { color: var(--ok); }
+.notice.warn { background: var(--warn-soft); }
+.notice.warn > svg { color: var(--warn); }
+.notice.error { background: var(--danger-soft); }
+.notice.error > svg { color: var(--danger); }
+
+/* Dialogs */
+dialog {
+  width: min(480px, calc(100vw - 2 * var(--sp-4)));
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--elevated);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+dialog::backdrop { background: var(--scrim); }
+dialog[open] { animation: arrive var(--t-moderate) var(--ease-out); }
+dialog .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-5); }
+@keyframes arrive { from { opacity: 0; scale: 0.97; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop { transition: none !important; animation: none !important; }
+}

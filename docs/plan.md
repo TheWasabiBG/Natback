@@ -1,0 +1,67 @@
+# Hairpin: the plan
+
+Status: approved on 30 December 2026.
+
+## What it is for
+
+Some routers don't let you reach your own internet address from inside your home. Friends can join your game
+server, but you can't. Hairpin runs on the PC you play on, and lets you join with the same address your friends use.
+
+Tested on 30 December 2026 with Astroneer (Steam): joining from home worked, and stopped working when the test was
+switched off. Only about a minute of play was tested.
+
+## Decided
+
+- **Window:** one big switch. An Advanced setting changes it to a list where each server has its own switch.
+- **Adding a server:** type a name, the server's home address and its port or ports.
+- **Permission:** Windows asks once, when installing.
+- **Pop-up:** a small window of one size, with only a close button.
+- **Start with Windows** and **Start minimized** are settings.
+- **Closing the window** keeps Hairpin running in the tray. Quit is in the tray.
+- **Language:** Rust.
+- **Licence:** MIT. **Name:** Hairpin.
+
+- The window is made with Tauri and Svelte. Hairpin is its own project and shares nothing with other apps.
+- UDP and TCP are both passed on for every port, so nobody has to know which one their game uses.
+- Several servers can be on at once. Two that are on can't share a port, and Hairpin says so.
+- The internet address comes from api.ipify.org, is checked again regularly, and is followed when it changes.
+- On another network, such as a phone hotspot, Hairpin lets go of the home's address, so the normal way works there.
+- Start with Windows is off until the user turns it on.
+- Hairpin's own code. Retroflect does a different job and has a GPL licence, so nothing is taken from it.
+
+## How it works inside
+
+- **Background service:** installed once with administrator rights. It finds the public address itself, adds it to the
+  loopback interface as a /32 that doesn't survive a restart, and relays the ports. It only does so while the window's
+  program is connected, so quitting or a crash undoes it.
+- **Window:** runs without administrator rights. It sends the service the server list and the on or off choice, and
+  shows the state.
+- **Safety:** the service only listens on the public address, never on all addresses. It only passes traffic to home
+  addresses, checks everything the window sends, and only takes commands from this PC.
+- **Clean-up:** the service removes the address when switched off or stopped, and any it noted before a crash when it
+  starts. Uninstalling removes the service and the address.
+- **VPNs:** after taking the address, the service checks that the internet still works, and backs off if not.
+- **UDP:** one server-side socket per client, closed after two quiet minutes.
+
+## Ways considered
+
+1. **Address plus relay (chosen).** Proven in the test, and needs no driver.
+2. **A network driver such as WinDivert.** No relay needed, but it adds a third-party driver that some anti-cheat and
+   antivirus programs may object to.
+3. **A prompt at each start instead of a service.** Simpler, but not wanted.
+
+## Not in the first version
+
+Game presets, automatic updates, a different port outside and inside, phones and consoles.
+
+## Limits and things not tested yet
+
+- While it is on, anything else on this PC that uses the home's internet address reaches this PC instead of the router.
+- Microsoft Store versions of games may not work, because Windows restricts them.
+- A server on the same PC as the game, long play, TCP games and games with anti-cheat are untested.
+- Without a paid certificate, Windows may warn people when they first run the download.
+
+## Tests
+
+The relay: two players at once, answers to the right player, large packets, quiet players dropped, TCP both ways, and
+never listening on all addresses. The service: clean-up after a crash. Then a real join in Astroneer.
