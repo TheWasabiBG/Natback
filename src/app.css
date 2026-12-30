@@ -2,7 +2,7 @@
 html, body, #app { height: 100%; overflow: hidden; }
 body { user-select: none; cursor: default; }
 .bar .nudge, .top .words, main > p:not(.empty), form > p { padding-inline-start: var(--nudge); }
-#app { display: flex; flex-direction: column; }
+#app { display: flex; flex-direction: column; overflow: clip; /* a page sliding in can't scroll the window */ }
 
 .bar { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); }
 .bar h1 { flex: 1; font-size: var(--fs-md); pointer-events: none; }
@@ -13,7 +13,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(-
 .big {
   display: grid; place-items: center; width: 120px; height: 120px; border: 0; border-radius: 50%;
   background: var(--interactive); color: var(--text-2);
-  transition: background-color var(--t-base), color var(--t-base), scale var(--t-fast) var(--ease-out);
+  transition: background-color var(--t-base), color var(--t-base), scale var(--t-fast) var(--ease-out), box-shadow var(--t-fast);
 }
 .big:hover { box-shadow: inset 0 0 0 999px var(--hover); }
 /* A darker shade doesn't show on midnight blue, so what is on gets lighter. */
@@ -21,7 +21,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(-
 .big:active { scale: 0.97; }
 .big.lit { background: var(--accent-bg); color: var(--on-accent); }
 .big svg { width: 40px; height: 40px; }
-.big.busy svg { animation: breathe 1.6s ease-in-out infinite; }
+.big.busy svg { animation: breathe 1.6s var(--ease-in-out) infinite; /* waiting, so slower than any movement */ }
 @keyframes breathe { 50% { opacity: 0.4; } }
 .words p { text-wrap: balance; }
 .words { display: flex; flex-direction: column; gap: var(--sp-1); }
@@ -50,7 +50,7 @@ button.line:focus-visible, .open:focus-visible::after { outline: 2px solid var(-
 .state .warning { margin-inline-end: var(--sp-2); }
 .empty { text-align: center; }
 
-.switch { flex: none; position: relative; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: var(--field-line); transition: background-color var(--t-fast); }
+.switch { flex: none; position: relative; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: var(--field-line); transition: background-color var(--t-fast), box-shadow var(--t-fast); }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: translate var(--t-fast) var(--ease-out); }
 .switch:hover { box-shadow: inset 0 0 0 999px var(--hover); }
 .switch[aria-checked='true'] { background: var(--accent-bg); }
@@ -60,6 +60,28 @@ form { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(-
 .end { margin-top: auto; display: flex; gap: var(--sp-2); }
 .end .push { margin-inline-start: auto; }
 input { user-select: text; cursor: text; }
+
+/* Motion. Times and curves come from calm.css, which also stops it all for Reduce Motion. */
+/* Going deeper comes in from the right, going back from the left. The old page leaves at once, so nothing waits. */
+main.forward { animation: enter var(--t-moderate) var(--ease-out); --from: 16px; }
+main.backward { animation: enter var(--t-base) var(--ease-out); --from: -16px; }
+@keyframes enter { from { translate: var(--from); opacity: 0; } }
+
+.shake { animation: shake 360ms var(--ease-in-out); }
+@keyframes shake {
+  17% { translate: -10px; } 33% { translate: 10px; } 50% { translate: -6px; }
+  67% { translate: 6px; } 83% { translate: -3px; }
+}
+
+.icon-btn svg { pointer-events: none; }
+.tip {
+  position: fixed; z-index: 2; padding: var(--sp-1) var(--sp-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--elevated); font-size: var(--fs-xs); pointer-events: none;
+  animation: arrive var(--t-instant) var(--ease-out);
+}
+
+/* Windows changed between light and dark: every colour changes at once. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
 /* Scrollbars are hidden, so a list that goes on fades out at its end. */
 @supports (animation-timeline: scroll()) {

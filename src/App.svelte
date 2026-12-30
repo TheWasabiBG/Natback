@@ -9,6 +9,10 @@
   let draft = $state({ index: -1, name: '', address: '', ports: '' });
   let wrong = $state(null);
   let sure = $state(false);
+  let way = $state(''); // forward or backward: where the page comes in from
+  let tip = $state(null);
+  let tipTimer;
+  let tipWarm = 0; // until then, the next tip shows at once
 
   const set = $derived(view?.settings);
   const title = $derived({ main: 'Hairpin', servers: 'Servers', settings: 'Settings', edit: draft.index < 0 ? 'Add server' : 'Edit server' }[page]);
@@ -46,12 +50,35 @@
   async function go(to) {
     const deeper = page === 'main' || to === 'edit';
     if (deeper) from[page] = document.activeElement?.dataset.key;
-    [page, wrong, sure] = [to, null, false];
+    [page, wrong, sure, way] = [to, null, false, deeper ? 'forward' : 'backward'];
     await tick();
     const find = (key) => document.querySelector(`[data-key="${key}"]`);
     if (!deeper) (find(from[to]) ?? find('add'))?.focus();
     else if (to === 'edit' && draft.index < 0) document.getElementById('name').focus();
     else find('back').focus();
+    tipOff();
+  }
+  function shake(box) {
+    box.classList.remove('shake');
+    void box.offsetWidth; // so that it starts again
+    box.classList.add('shake');
+  }
+  function tipOn(e) {
+    const button = e.target.closest?.('[data-tip]');
+    if (!button || e.pointerType === 'touch' || (e.type === 'focusin' && !button.matches(':focus-visible'))) return;
+    clearTimeout(tipTimer);
+    const show = () => {
+      const { left, right, bottom } = button.getBoundingClientRect();
+      const side = left < innerWidth / 2 ? `left: ${left}px; transform-origin: top left` : `right: ${innerWidth - right}px; transform-origin: top right`;
+      tip = { text: button.dataset.tip, style: `top: ${bottom}px; ${side}` };
+    };
+    if (tip || Date.now() < tipWarm) show();
+    else tipTimer = setTimeout(show, 500);
+  }
+  function tipOff() {
+    clearTimeout(tipTimer);
+    if (tip) tipWarm = Date.now() + 300;
+    tip = null;
   }
   function edit(index) {
     back = page;
@@ -64,7 +91,10 @@
     const { index, name, address, ports } = draft;
     const server = { name: name.trim(), address: address.trim(), ports: ports.trim(), on: set.servers[index]?.on ?? true };
     if (await save((s) => { if (index < 0) s.servers.push(server); else s.servers[index] = server; })) go(back);
-    else document.getElementById(wrong.field)?.focus();
+    else {
+      const box = document.getElementById(wrong.field);
+      if (box) (box.focus(), shake(box));
+    }
   }
   async function remove() {
     if (!sure) return (sure = true);
@@ -84,7 +114,8 @@
   }
 </script>
 
-<svelte:window onkeydown={key} oncontextmenu={(e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }} />
+<svelte:window onkeydown={key} onpointerover={tipOn} onpointerout={tipOff} onfocusin={tipOn} onfocusout={tipOff} onpointerdown={tipOff}
+  oncontextmenu={(e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }} />
 
 {#snippet toggle(label, on, change)}
   <button class="switch" role="switch" aria-checked={on} aria-label={label} onclick={() => save(change)}></button>
@@ -143,23 +174,25 @@
 
 <header class="bar" data-tauri-drag-region>
   {#if page !== 'main'}
-    <button class="icon-btn" data-key="back" aria-label="Back" title="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
+    <button class="icon-btn" data-key="back" aria-label="Back" data-tip="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
       <svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5" /></svg>
     </button>
   {/if}
   <h1 class={{ nudge: page === 'main' }}>{title}</h1>
   {#if page === 'main'}
-    <button class="icon-btn" data-key="settings" aria-label="Settings" title="Settings" onclick={() => go('settings')}>
+    <button class="icon-btn" data-key="settings" aria-label="Settings" data-tip="Settings" onclick={() => go('settings')}>
       <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>
     </button>
   {/if}
-  <button class="icon-btn" aria-label="Close. Hairpin stays by the clock." title="Close" onclick={() => backend.close()}>
+  <button class="icon-btn" aria-label="Close. Hairpin stays by the clock." data-tip="Close" onclick={() => backend.close()}>
     <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
   </button>
 </header>
 
+{#if tip}<div class="tip" style={tip.style} aria-hidden="true">{tip.text}</div>{/if}
+
 {#if set}
-  <main>
+  {#key page}<main class={way}>
     {#if page === 'edit'}
       <form onsubmit={submit} novalidate>
         {@render field('name', 'Name', '', 'Astroneer')}
@@ -207,5 +240,5 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button></div>
     {/if}
-  </main>
+  </main>{/key}
 {/if}

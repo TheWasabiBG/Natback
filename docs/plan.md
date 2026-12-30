@@ -45,6 +45,27 @@ window and a crash of the service all gave the address back.
 - **VPNs:** after taking the address, the service checks that the internet still works, and backs off if not.
 - **UDP:** one server-side socket per client, closed after two quiet minutes.
 
+## Motion
+
+Times and curves are named in `src/calm.css`; the movements are in `src/app.css`. Use those names, never a new number.
+
+| What | Time | Curve |
+|---|---|---|
+| Buttons shrink to 0.97 while pressed, icons to 0.9 because they are so small | 150 ms | out |
+| Switches and colours | 150 to 200 ms | out |
+| A page further in slides in from the right | 250 ms | out |
+| A page further back slides in from the left | 200 ms | out |
+| A box with a mistake shakes once, when Save is pressed and never while typing | 360 ms | in and out |
+| The name of an icon shows after 500 ms, or at once if another was just showing | 100 ms | out |
+| The power sign breathes while turning on | 1.6 s | in and out |
+
+- The old page leaves at once, so nobody waits for a movement and quick clicks can't pile up.
+- Only position, size and opacity move. Nothing uses `transition: all`.
+- When Windows changes between light and dark, every colour changes at once (`theme-switching` in `src/main.js`).
+- With Reduce Motion on in Windows, nothing moves; `calm.css` does this for the whole window.
+- Hairpin has no dialogs, menus, drawers, carousels, drag gestures, foldable parts, long pages or passwords, so it has no
+  motion for them.
+
 ## Ways considered
 
 1. **Address plus relay (chosen).** Proven in the test, and needs no driver.
