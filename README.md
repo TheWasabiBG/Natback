@@ -10,9 +10,11 @@ wants to do that every time. Hairpin fixes it on the PC you play on.
 
 ## How to use it
 
-1. Install Hairpin on the PC you play on, not on the server. Windows asks for permission once.
+1. Download the installer from the [releases page](../../releases) and run it on the PC you play on, not on the server.
+   Windows asks for permission once. It may also warn that it doesn't know the app, because Hairpin isn't signed with a
+   paid certificate.
 2. Add your server: a name, its home address (such as `192.168.1.20`) and its port.
-3. Press the big switch.
+3. Press the big switch and wait until it says "On".
 4. In the game, join with the same address and port your friends use.
 
 Closing the window leaves Hairpin running by the clock. To quit, right-click its icon there and choose Quit. Quitting
@@ -50,15 +52,16 @@ You need [Node.js](https://nodejs.org), [Rust](https://rustup.rs) and the Visual
 
 ```
 npm install
-npm run tauri build
+npm run release
 ```
 
-The installer lands in `src-tauri/target/release/bundle/nsis`. The tests run with `cargo test` in `src-tauri`. To see
+The installer lands in `release`. The tests run with `cargo test` in `src-tauri`. To see
 the window in a browser with pretend servers, use `npm run dev`.
 
 The program has two parts in one file: the window, which runs as you, and a small Windows service, which changes the
-address and passes the traffic on. The service only does so while the window's program is running.
+address and passes the traffic on. The service only does so while the window's program is running. If either part
+crashes, the address is given back. A restart of the PC clears it in any case.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The parts made by other people are listed in [THIRD-PARTY-LICENCES.txt](THIRD-PARTY-LICENCES.txt).

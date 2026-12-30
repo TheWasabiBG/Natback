@@ -8,7 +8,8 @@ Some routers don't let you reach your own internet address from inside your home
 server, but you can't. Hairpin runs on the PC you play on, and lets you join with the same address your friends use.
 
 Tested on 30 December 2026 with Astroneer (Steam): joining from home worked, and stopped working when the test was
-switched off. Only about a minute of play was tested.
+switched off. The finished app was then tried with the same game, and worked. Switching off by quitting, a crash of the
+window and a crash of the service all gave the address back.
 
 ## Decided
 
@@ -59,7 +60,7 @@ Game presets, automatic updates, a different port outside and inside, phones and
 
 - While it is on, anything else on this PC that uses the home's internet address reaches this PC instead of the router.
 - Microsoft Store versions of games may not work, because Windows restricts them.
-- A server on the same PC as the game, long play, TCP games and games with anti-cheat are untested.
+- A server on the same PC as the game, long play, sleep and wake, TCP games and games with anti-cheat are untested.
 - Without a paid certificate, Windows may warn people when they first run the download.
 
 ## Tests

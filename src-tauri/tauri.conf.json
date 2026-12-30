@@ -34,6 +34,7 @@
     "publisher": "TheWasabiBG",
     "license": "MIT",
     "licenseFile": "../LICENSE",
+    "resources": { "../THIRD-PARTY-LICENCES.txt": "THIRD-PARTY-LICENCES.txt" },
     "windows": { "nsis": { "installMode": "perMachine", "installerHooks": "windows/hooks.nsh" } }
   }
 }
