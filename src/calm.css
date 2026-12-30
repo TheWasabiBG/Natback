@@ -6,11 +6,11 @@
   --font: 'Geist Variable', 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, Consolas, monospace;
 
-  /* Hairpin's own colours: midnight blue, light blue and neon green. Neon is hard to see on light
-     blue, so in the light theme it lies on midnight blue instead. light-dark(light theme, dark theme) */
-  --accent: light-dark(#0f1c42, #4dff88); /* words, icons, lines */
-  --accent-bg: light-dark(#0f1c42, #4dff88); /* filled button */
-  --on-accent: light-dark(#4dff88, #070d1f); /* words on it */
+  /* Hairpin's own colours: midnight blue with neon green, or white with light blue and a clear blue, because
+     neon can't be seen on white. light-dark(light theme, dark theme) */
+  --accent: light-dark(#1d4ed8, #4dff88); /* words, icons, lines */
+  --accent-bg: light-dark(#1d4ed8, #4dff88); /* filled button */
+  --on-accent: light-dark(#ffffff, #070d1f); /* words on it */
 
   /* Text */
   --fs-xs: 0.75rem;
@@ -44,13 +44,13 @@
   --radius-lg: 16px;
 
   /* Surfaces, lowest first */
-  --side: light-dark(#dfe9f7, #050917);
-  --bg: light-dark(#eef4fc, #070d1f);
-  --surface: light-dark(#ffffff, #0f1935);
+  --side: light-dark(#e4edfb, #050917);
+  --bg: light-dark(#ffffff, #070d1f);
+  --surface: light-dark(#eef4fd, #0f1935);
   --elevated: light-dark(#ffffff, #172347);
   --inset: light-dark(rgb(15 28 66 / 4%), rgb(96 136 245 / 5%));
   --field: light-dark(#ffffff, #0b1329);
-  --interactive: light-dark(rgb(15 28 66 / 9%), rgb(96 136 245 / 20%));
+  --interactive: light-dark(rgb(29 78 216 / 12%), rgb(96 136 245 / 20%));
   --hover: light-dark(rgb(15 28 66 / 5%), rgb(96 136 245 / 9%));
   --press: light-dark(rgb(15 28 66 / 10%), rgb(96 136 245 / 15%));
   --scrim: light-dark(rgb(0 0 0 / 36%), rgb(0 0 0 / 60%));
@@ -59,12 +59,12 @@
 
   /* Words and lines */
   --text: light-dark(#0a1228, #e8eefb);
-  --text-2: light-dark(#475a80, #93a7cf);
-  --text-3: light-dark(#53658a, #8497c0);
+  --text-2: light-dark(#4a5a78, #93a7cf);
+  --text-3: light-dark(#56668a, #8497c0);
   --card-line: light-dark(rgb(15 28 66 / 10%), transparent);
   --border: light-dark(rgb(15 28 66 / 12%), rgb(96 136 245 / 20%));
-  --divider: light-dark(#e1e9f5, rgb(96 136 245 / 13%));
-  --field-line: light-dark(#7688ab, #62759f);
+  --divider: light-dark(#dae5f6, rgb(96 136 245 / 13%));
+  --field-line: light-dark(#7486a8, #62759f);
 
   /* States */
   --ok: light-dark(#1f6b42, #8cc4a0);

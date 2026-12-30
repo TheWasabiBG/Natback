@@ -61,7 +61,7 @@ Times and curves are named in `src/calm.css`; the movements are in `src/app.css`
 
 - The old page leaves at once, so nobody waits for a movement and quick clicks can't pile up.
 - Only position, size and opacity move. Nothing uses `transition: all`.
-- When Windows changes between light and dark, every colour changes at once (`theme-switching` in `src/main.js`).
+- When Windows changes between light and dark, every colour changes at once (`src/theme.js`). The same goes for the theme button.
 - With Reduce Motion on in Windows, nothing moves; `calm.css` does this for the whole window.
 - Hairpin has no dialogs, menus, drawers, carousels, drag gestures, foldable parts, long pages or passwords, so it has no
   motion for them.
