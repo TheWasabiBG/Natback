@@ -3,6 +3,7 @@ use std::net::Ipv4Addr;
 use std::thread::sleep;
 use std::time::Duration;
 
+use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::NetworkManagement::IpHelper::*;
 use windows::Win32::Networking::WinSock::{IpDadStatePreferred, AF_INET, SOCKADDR_INET};
@@ -16,11 +17,9 @@ const KEY: &str = r"SOFTWARE\Hairpin";
 const VALUE: &str = "Address";
 
 pub fn lookup() -> Option<Ipv4Addr> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(8)))
-        .tls_config(ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).build())
-        .build()
-        .into();
+    // Windows' own list of trusted certificates: with ureq's built-in one, Windows refuses the site.
+    let tls = TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build();
+    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(8))).tls_config(tls).build().into();
     let text = agent.get("https://api.ipify.org").call().ok()?.body_mut().with_config().limit(64).read_to_string().ok()?;
     text.trim().parse().ok().filter(|ip| public(*ip))
 }
@@ -134,5 +133,12 @@ mod tests {
         let r = row("192.0.2.1".parse().unwrap()).unwrap();
         assert_eq!((ip_of(&r.Address), r.OnLinkPrefixLength), ("192.0.2.1".parse().unwrap(), 32));
         assert_eq!(network(), network());
+    }
+
+    /// Needs the internet: cargo test -- --ignored
+    #[test]
+    #[ignore]
+    fn finds_the_real_address() {
+        assert!(lookup().is_some());
     }
 }
