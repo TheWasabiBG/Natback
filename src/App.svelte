@@ -211,8 +211,8 @@
   {#key page}<main class={way}>
     {#if page === 'close'}
       <div class="power leave">
-        <button class="btn pill quit" onclick={() => backend.quit()}>Quit</button>
-        <button class="btn btn-ghost pill" data-key="minimize" onclick={() => backend.minimize()}>Minimize</button>
+        <button class="btn quit" onclick={() => backend.quit()}>Quit</button>
+        <button class="btn btn-ghost words-only" data-key="minimize" onclick={() => backend.minimize()}>Minimize</button>
         <p class="hint">{set?.on ? 'Quit switches Natback off. Minimize keeps it running by the clock.' : 'Minimize keeps Natback by the clock.'}</p>
       </div>
     {:else if page === 'edit'}
