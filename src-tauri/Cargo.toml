@@ -1,6 +1,6 @@
 [package]
 name = "hairpin"
-version = "0.1.1"
+version = "0.1.2"
 description = "Join your own game server from inside your own home"
 license = "MIT"
 edition = "2021"
@@ -15,7 +15,7 @@ tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util"] }
 ureq = { version = "3", default-features = false, features = ["native-tls"] }
-windows = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization"] }
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Com", "Win32_UI_Shell"] }
 windows-service = "0.8"
 winreg = "0.55"
 

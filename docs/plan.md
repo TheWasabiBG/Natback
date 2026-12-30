@@ -37,7 +37,8 @@ switched off. Only about a minute of play was tested.
 - **Window:** runs without administrator rights. It sends the service the server list and the on or off choice, and
   shows the state.
 - **Safety:** the service only listens on the public address, never on all addresses. It only passes traffic to home
-  addresses, checks everything the window sends, and only takes commands from this PC.
+  addresses, checks everything the window sends, and only takes commands from this PC. Its file is always kept in
+  Program Files, where only administrators can change it, wherever the app is installed.
 - **Clean-up:** the service removes the address when switched off or stopped, and any it noted before a crash when it
   starts. Uninstalling removes the service and the address.
 - **VPNs:** after taking the address, the service checks that the internet still works, and backs off if not.

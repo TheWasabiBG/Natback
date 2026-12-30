@@ -1,5 +1,6 @@
 //! The background part: a Windows service that serves one window at a time over a named pipe.
 use std::ffi::{c_void, OsString};
+use std::path::PathBuf;
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::Duration;
 
@@ -8,6 +9,8 @@ use windows::core::w;
 use windows::Win32::Foundation::{LocalFree, HLOCAL};
 use windows::Win32::Security::Authorization::{ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1};
 use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
+use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
 use windows_service::service::*;
 use windows_service::service_control_handler::{self, ServiceControlHandlerResult};
 use windows_service::service_manager::{ServiceManager, ServiceManagerAccess};
@@ -108,14 +111,32 @@ fn manager(access: ServiceManagerAccess) -> Res<ServiceManager> {
     Ok(ServiceManager::local_computer(None::<&str>, access)?)
 }
 
+/// The service runs with full rights, so its file must be where only administrators can change it.
+/// The app itself can be installed anywhere, such as a folder that every program may write to.
+fn home() -> Res<PathBuf> {
+    let dir = unsafe {
+        let text = SHGetKnownFolderPath(&FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, None)?;
+        let dir = text.to_string();
+        CoTaskMemFree(Some(text.0.cast()));
+        dir?
+    };
+    Ok(PathBuf::from(dir).join("Hairpin Service"))
+}
+
 pub fn install() -> Res {
+    // An older one holds its file open.
+    let _ = stop();
+    let dir = home()?;
+    let file = dir.join("hairpin-service.exe");
+    std::fs::create_dir_all(&dir)?;
+    std::fs::copy(std::env::current_exe()?, &file)?;
     let info = ServiceInfo {
         name: NAME.into(),
         display_name: NAME.into(),
         service_type: ServiceType::OWN_PROCESS,
         start_type: ServiceStartType::AutoStart,
         error_control: ServiceErrorControl::Normal,
-        executable_path: std::env::current_exe()?,
+        executable_path: file,
         launch_arguments: vec!["--service".into()],
         dependencies: vec![],
         account_name: None,
@@ -155,6 +176,7 @@ pub fn uninstall() -> Res {
     let _ = stop();
     net::tidy();
     net::forget();
+    let _ = std::fs::remove_dir_all(home()?);
     manager(ServiceManagerAccess::CONNECT)?.open_service(NAME, ServiceAccess::DELETE)?.delete()?;
     Ok(())
 }
@@ -162,6 +184,12 @@ pub fn uninstall() -> Res {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_service_lives_in_program_files() {
+        assert_eq!(home().unwrap(), PathBuf::from(std::env::var("ProgramFiles").unwrap()).join("Hairpin Service"));
+    }
+
     use crate::rules::{Phase, Status, Want};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     use tokio::net::windows::named_pipe::ClientOptions;
