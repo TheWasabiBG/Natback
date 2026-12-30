@@ -13,3 +13,12 @@
 !macro NSIS_HOOK_PREUNINSTALL
   ExecWait '"$INSTDIR\hairpin.exe" --uninstall-service'
 !macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Hairpin"
+    ${If} $DeleteAppDataCheckboxState = 1
+      DeleteRegKey HKCU "Software\Hairpin"
+    ${EndIf}
+  ${EndIf}
+!macroend
