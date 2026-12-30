@@ -30,6 +30,7 @@
   --sp-5: 24px;
   --sp-6: 32px;
   --sp-7: 48px;
+  --nudge: var(--sp-1); /* words above or below a rounded shape start this much further in */
   --pad-ctl: 12px; /* only inside boxes, small buttons, rows and messages */
   --card-pad: var(--sp-5);
 
@@ -52,6 +53,7 @@
   --hover: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 5%));
   --press: light-dark(rgb(0 0 0 / 9%), rgb(255 255 255 / 9%));
   --scrim: light-dark(rgb(0 0 0 / 36%), rgb(0 0 0 / 60%));
+  --icon-glow: light-dark(transparent, rgb(255 255 255 / 50%)); /* an icon button under the mouse */
   --shadow: 0 12px 32px light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 28%));
 
   /* Words and lines */
@@ -102,6 +104,7 @@ h1, h2 { font-weight: var(--fw-strong); line-height: var(--lh-tight); }
 h1 { font-size: var(--fs-2xl); }
 h2 { font-size: var(--fs-xl); }
 a { color: var(--accent); }
+:is(button, summary, select, [role='button'], [role='switch'], [type='checkbox'], [type='radio']):not(:disabled) { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Layout: things never space themselves, the .stack or .row around them does. */
@@ -116,6 +119,7 @@ a { color: var(--accent); }
   border-radius: var(--radius-lg);
   padding: var(--card-pad);
 }
+.nudge, .field > :is(label, p) { padding-inline: var(--nudge); }
 .hint { color: var(--text-2); }
 .mono { font-family: var(--font-mono); }
 .num { font-variant-numeric: tabular-nums; }
@@ -149,6 +153,25 @@ a { color: var(--accent); }
 .btn-danger { color: var(--danger); }
 dialog .actions > .btn-danger:last-child { background-color: var(--danger-bg); color: #ffffff; }
 .btn-sm { min-height: var(--ctl-sm); padding: 0 var(--pad-ctl); border-radius: var(--radius-sm); }
+
+/* An icon alone: the icon itself lights up, with no box behind it. */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+}
+.icon-btn svg { transition: stroke-width var(--t-fast), filter var(--t-fast), scale var(--t-fast) var(--ease-out); }
+.icon-btn:hover:not(:disabled) { color: var(--text); }
+.icon-btn:hover:not(:disabled) svg { stroke-width: 2.2; filter: drop-shadow(0 0 4px var(--icon-glow)); }
+.icon-btn:active:not(:disabled) svg { scale: 0.9; }
+.icon-btn:focus-visible { outline-offset: -2px; }
 
 /* Text boxes and dropdowns look the same. */
 .field { display: flex; flex-direction: column; gap: var(--sp-2); }

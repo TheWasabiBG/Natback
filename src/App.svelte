@@ -143,17 +143,17 @@
 
 <header class="bar" data-tauri-drag-region>
   {#if page !== 'main'}
-    <button class="icon" data-key="back" aria-label="Back" title="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
+    <button class="icon-btn" data-key="back" aria-label="Back" title="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
       <svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5" /></svg>
     </button>
   {/if}
-  <h1>{title}</h1>
+  <h1 class={{ nudge: page === 'main' }}>{title}</h1>
   {#if page === 'main'}
-    <button class="icon" data-key="settings" aria-label="Settings" title="Settings" onclick={() => go('settings')}>
+    <button class="icon-btn" data-key="settings" aria-label="Settings" title="Settings" onclick={() => go('settings')}>
       <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>
     </button>
   {/if}
-  <button class="icon" aria-label="Close. Hairpin stays by the clock." title="Close" onclick={() => backend.close()}>
+  <button class="icon-btn" aria-label="Close. Hairpin stays by the clock." title="Close" onclick={() => backend.close()}>
     <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
   </button>
 </header>
