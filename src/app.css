@@ -8,6 +8,7 @@ body { user-select: none; cursor: default; }
 .icon { display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); }
 .icon:hover { background: var(--hover); color: var(--text); }
 .icon:active { background: var(--press); }
+.icon:focus-visible { outline-offset: -2px; }
 svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-2) var(--sp-4) var(--sp-4); }
@@ -24,20 +25,29 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(-
 @keyframes breathe { 50% { opacity: 0.4; } }
 .words p { text-wrap: balance; }
 .words { display: flex; flex-direction: column; gap: var(--sp-1); }
+.words h2 svg { margin-inline-end: var(--sp-2); }
 .words .problem { color: var(--warn); }
 .top { display: flex; align-items: center; gap: var(--sp-4); padding-block: var(--sp-2); }
 
 .list { min-height: 0; overflow-y: auto; border: 1px solid var(--card-line); border-radius: var(--radius-lg); background: var(--surface); }
-.list > * { width: 100%; display: flex; align-items: center; gap: var(--pad-ctl); padding: var(--pad-ctl) var(--sp-4); }
+.list > * { width: 100%; display: flex; align-items: center; gap: var(--sp-4); padding: var(--pad-ctl) var(--sp-4); }
 .list > * + * { border-top: 1px solid var(--divider); }
 button.line { border: 0; background: none; color: inherit; font: inherit; text-align: start; }
-button.line:hover { background: var(--hover); }
-.line :focus-visible, button.line:focus-visible { outline-offset: -2px; border-radius: var(--radius-sm); }
+/* The whole row opens the server; its switch lies on top. */
+.line { position: relative; }
+.line .switch { z-index: 1; }
+.open::after { content: ''; position: absolute; inset: 0; }
+button.line:hover, .line:has(.open:hover) { background: var(--hover); }
+button.line:active, .line:has(.open:active) { background: var(--press); }
+.open:focus-visible { outline: 0; }
+button.line:focus-visible, .open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-lg); }
 .name { font-weight: var(--fw-medium); }
 .open { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
 .open > *, .grow > * { display: block; }
 .state { flex: none; color: var(--text-2); }
 .state.problem { color: var(--warn); }
+.warning { color: var(--warn); vertical-align: -2px; /* level with the words */ }
+.state .warning { margin-inline-end: var(--sp-2); }
 .empty { text-align: center; }
 
 .switch { flex: none; position: relative; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: var(--field-line); transition: background-color var(--t-fast); }

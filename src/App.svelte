@@ -1,9 +1,11 @@
 <script>
+  import { tick } from 'svelte';
   import backend from './backend.js';
 
   let view = $state(null);
   let page = $state('main'); // main, servers, edit, settings
   let back = 'main';
+  const from = {}; // what was pressed on each page, so the keyboard returns to it
   let draft = $state({ index: -1, name: '', address: '', ports: '' });
   let wrong = $state(null);
   let sure = $state(false);
@@ -41,8 +43,15 @@
     }
   }
   const many = (ports) => /[-,]/.test(ports);
-  function go(to) {
+  async function go(to) {
+    const deeper = page === 'main' || to === 'edit';
+    if (deeper) from[page] = document.activeElement?.dataset.key;
     [page, wrong, sure] = [to, null, false];
+    await tick();
+    const find = (key) => document.querySelector(`[data-key="${key}"]`);
+    if (!deeper) (find(from[to]) ?? find('add'))?.focus();
+    else if (to === 'edit' && draft.index < 0) document.getElementById('name').focus();
+    else find('back').focus();
   }
   function edit(index) {
     back = page;
@@ -81,10 +90,14 @@
   <button class="switch" role="switch" aria-checked={on} aria-label={label} onclick={() => save(change)}></button>
 {/snippet}
 
+{#snippet warning()}
+  <svg class="warning" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14.5 13.5h-13zM8 6.5v3M8 11.6v.01" /></svg>
+{/snippet}
+
 {#snippet words()}
   <div class="words" aria-live="polite">
-    <h2>{said.head}</h2>
-    <p class="hint" class:problem={said.bad}>{said.text}</p>
+    <h2>{#if said.bad}{@render warning()}{/if}{said.head}</h2>
+    <p class={['hint', { problem: said.bad }]}>{said.text}</p>
   </div>
 {/snippet}
 
@@ -95,9 +108,8 @@
 {#snippet field(id, label, hint, example)}
   <div class="field">
     <label for={id}>{label}</label>
-    <!-- svelte-ignore a11y_autofocus -->
-    <input {id} class:mono={id !== 'name'} bind:value={draft[id]} placeholder={example} maxlength={id === 'ports' ? 200 : 60}
-      autocomplete="off" spellcheck="false" autofocus={id === 'name' && draft.index < 0}
+    <input {id} class={{ mono: id !== 'name' }} bind:value={draft[id]} placeholder={example} maxlength={id === 'ports' ? 200 : 60}
+      autocomplete="off" spellcheck="false"
       aria-invalid={wrong?.field === id} aria-describedby="{id}-help" oninput={() => (wrong = null)} />
     {#if wrong?.field === id}<p id="{id}-help" class="field-error" role="alert">{wrong.message}</p>
     {:else if hint}<p id="{id}-help" class="hint">{hint}</p>{/if}
@@ -110,10 +122,10 @@
       {#each set.servers as s, i}
         {@const now = stateOf(i)}
         <div class="line">
-          <button class="open" onclick={() => edit(i)} aria-label="Edit {s.name}">
+          <button class="open" data-key={i} onclick={() => edit(i)} aria-label="Edit {s.name}">
             <span class="name cut">{s.name}</span>
             <span class="hint cut num">{s.address}, {many(s.ports) ? 'ports' : 'port'} {s.ports}</span>
-            {#if now.bad || (set.advanced && now.playing)}<span class="state" class:problem={now.bad}>{now.text}</span>{/if}
+            {#if now.bad || (set.advanced && now.playing)}<span class={['state', { problem: now.bad }]}>{#if now.bad}{@render warning()}{/if}{now.text}</span>{/if}
           </button>
           {#if !now.bad && !set.advanced}<span class="state">{now.text}</span>{/if}
           {#if set.advanced}{@render toggle(s.name, s.on, (n) => (n.servers[i].on = !s.on))}{/if}
@@ -124,20 +136,20 @@
     <p class="hint empty">No servers yet.</p>
   {/if}
   {#if wrong}{@render problem()}{/if}
-  <div><button class="btn" onclick={() => edit(-1)}>
+  <div><button class="btn" data-key="add" onclick={() => edit(-1)}>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Add server
   </button></div>
 {/snippet}
 
 <header class="bar" data-tauri-drag-region>
   {#if page !== 'main'}
-    <button class="icon" aria-label="Back" title="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
+    <button class="icon" data-key="back" aria-label="Back" title="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
       <svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5" /></svg>
     </button>
   {/if}
   <h1>{title}</h1>
   {#if page === 'main'}
-    <button class="icon" aria-label="Settings" title="Settings" onclick={() => go('settings')}>
+    <button class="icon" data-key="settings" aria-label="Settings" title="Settings" onclick={() => go('settings')}>
       <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>
     </button>
   {/if}
@@ -176,7 +188,7 @@
       <div class="power">
         <div class="words"><h2>Add your first server</h2>
           <p class="hint">Then you can join it from home with the same address your friends use.</p></div>
-        <button class="btn btn-primary first" onclick={() => edit(-1)}>Add server</button>
+        <button class="btn btn-primary first" data-key="add" onclick={() => edit(-1)}>Add server</button>
       </div>
     {:else if set.advanced}
       <div class="top"><div class="grow">{@render words()}</div>
@@ -184,13 +196,13 @@
       {@render list()}
     {:else}
       <div class="power">
-        <button class="big" class:busy={said.busy} class:lit={set.on && !said.bad && count > 0} role="switch" aria-checked={set.on} aria-label="Hairpin" onclick={() => save((n) => (n.on = !n.on))}>
+        <button class={['big', { busy: said.busy, lit: set.on && !said.bad && count > 0 }]} role="switch" aria-checked={set.on} aria-label="Hairpin" onclick={() => save((n) => (n.on = !n.on))}>
           <svg viewBox="0 0 16 16"><path d="M8 2v6M4.5 4.2a5.2 5.2 0 1 0 7 0" /></svg>
         </button>
         {@render words()}
       </div>
       {#if wrong}{@render problem()}{/if}
-      <div class="list"><button class="line" onclick={() => go('servers')}>
+      <div class="list"><button class="line" data-key="servers" onclick={() => go('servers')}>
         <span class="grow name">Servers</span><span class="state num">{set.servers.length}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button></div>
