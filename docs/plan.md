@@ -13,7 +13,7 @@ window and a crash of the service all gave the address back.
 
 ## Decided
 
-- **Window:** one big switch. An Advanced setting changes it to a list where each server has its own switch.
+- **Window:** one big switch. An Advanced setting keeps it and adds a list where each server has its own switch.
 - **Adding a server:** type a name, the server's home address and its port or ports.
 - **Permission:** Windows asks once, when installing.
 - **Pop-up:** a small window of one size, with only a close button.
@@ -61,7 +61,9 @@ Times and curves are named in `src/calm.css`; the movements are in `src/app.css`
 
 - The old page leaves at once, so nobody waits for a movement and quick clicks can't pile up.
 - Only position, size and opacity move. Nothing uses `transition: all`.
-- When Windows changes between light and dark, every colour changes at once (`src/theme.js`). The same goes for the theme button.
+- The theme button fades the whole window from one theme to the other in 350 ms, as one picture; fading every colour was
+  jerky. A click meanwhile ends the fade and still counts. When Windows itself changes between light and dark, every
+  colour changes at once. All of this is in `src/theme.js`.
 - With Reduce Motion on in Windows, nothing moves; `calm.css` does this for the whole window.
 - Hairpin has no dialogs, menus, drawers, carousels, drag gestures, foldable parts, long pages or passwords, so it has no
   motion for them.

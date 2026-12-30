@@ -1,7 +1,7 @@
 /* A small pop-up of one fixed size: the page itself never scrolls, only the list in it. */
 html, body, #app { height: 100%; overflow: hidden; }
 body { user-select: none; cursor: default; }
-.bar .nudge, .top .words, main > p:not(.empty), form > p { padding-inline-start: var(--nudge); }
+.bar .nudge, main > p:not(.empty), form > p { padding-inline-start: var(--nudge); }
 #app { display: flex; flex-direction: column; overflow: clip; /* a page sliding in can't scroll the window */ }
 
 .bar { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); }
@@ -21,13 +21,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(-
 .big:active { scale: 0.97; }
 .big.lit { background: var(--accent-bg); color: var(--on-accent); }
 .big svg { width: 40px; height: 40px; }
+/* Advanced: the server list needs the room. */
+.power.compact { gap: var(--sp-2); }
+.compact .big { width: 96px; height: 96px; }
+.compact .big svg { width: 32px; height: 32px; }
 .big.busy svg { animation: breathe 1.6s var(--ease-in-out) infinite; /* waiting, so slower than any movement */ }
 @keyframes breathe { 50% { opacity: 0.4; } }
 .words p { text-wrap: balance; }
 .words { display: flex; flex-direction: column; gap: var(--sp-1); }
 .words h2 svg { margin-inline-end: var(--sp-2); }
 .words .problem { color: var(--warn); }
-.top { display: flex; align-items: center; gap: var(--sp-4); padding-block: var(--sp-2); }
 
 .list { min-height: 0; overflow-y: auto; border: 1px solid var(--card-line); border-radius: var(--radius-lg); background: var(--surface); }
 .list > * { width: 100%; display: flex; align-items: center; gap: var(--sp-4); padding: var(--pad-ctl) var(--sp-4); }
@@ -80,7 +83,11 @@ main.backward { animation: enter var(--t-base) var(--ease-out); --from: -16px; }
   animation: arrive var(--t-instant) var(--ease-out);
 }
 
-/* Between light and dark, every colour changes at once. */
+/* Between light and dark, the window fades as one picture (theme.js), so nothing in it may fade by itself. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: var(--t-large); animation-timing-function: var(--ease-in-out);
+}
 .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
 /* Scrollbars are hidden, so a list that goes on fades out at its end. */
