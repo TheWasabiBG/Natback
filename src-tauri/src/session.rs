@@ -217,7 +217,7 @@ mod tests {
             hold: |_| { HELD.fetch_add(1, Ordering::SeqCst); Ok(Box::new(Flag(&HELD))) },
             network: String::new,
         };
-        let server = UdpSocket::bind((SERVER, 0)).await.unwrap();
+        let server = crate::relay::tests::udp_server(FRONT, SERVER).await;
         let port = server.local_addr().unwrap().port();
         let mut w = Window::open(host);
         w.until(Phase::Off).await;

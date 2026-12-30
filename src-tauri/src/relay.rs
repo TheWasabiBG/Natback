@@ -157,7 +157,7 @@ async fn tcp(front: TcpListener, to: SocketAddrV4, players: Arc<AtomicUsize>) {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -168,8 +168,17 @@ mod tests {
         Target { address: SERVER, ports: vec![port] }
     }
 
+    /// Its port is free for the relay too, for UDP and TCP: Windows keeps some for itself, different ones for each.
+    pub async fn udp_server(front: Ipv4Addr, server: Ipv4Addr) -> UdpSocket {
+        loop {
+            let s = UdpSocket::bind((server, 0)).await.unwrap();
+            let front = (front, s.local_addr().unwrap().port());
+            if UdpSocket::bind(front).await.is_ok() && TcpListener::bind(front).await.is_ok() { return s }
+        }
+    }
+
     async fn udp_echo() -> u16 {
-        let s = UdpSocket::bind((SERVER, 0)).await.unwrap();
+        let s = udp_server(FRONT, SERVER).await;
         let port = s.local_addr().unwrap().port();
         tokio::spawn(async move {
             let mut b = vec![0; 65536];
