@@ -42,8 +42,8 @@ rather not trust a ready-made file, you can [build it yourself](#build-it-yourse
 2. Press the big switch and wait until it says **On**.
 3. In the game, join with the same address and port your friends use.
 
-Closing the window leaves Natback running by the clock. To quit, right-click its icon there and choose **Quit**. Quitting
-puts everything back to normal.
+The X asks what you want: **Minimize** hides the window and leaves Natback running by the clock, and **Quit** closes it and
+puts everything back to normal. You can also quit by right-clicking its icon by the clock.
 
 | Setting | What it does |
 |---|---|

@@ -18,7 +18,8 @@ window and a crash of the service all gave the address back.
 - **Permission:** Windows asks once, when installing.
 - **Pop-up:** a small window of one size, with only a close button.
 - **Start with Windows** and **Start minimized** are settings.
-- **Closing the window** keeps Natback running in the tray. Quit is in the tray.
+- **Closing the window** opens a page with Minimize, which keeps Natback running in the tray, and Quit. The X on that
+  page goes back. Quit is in the tray too.
 - **Language:** Rust.
 - **Licence:** MIT. **Name:** Natback.
 

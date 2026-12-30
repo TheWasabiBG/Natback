@@ -21,5 +21,7 @@ export default {
     return view();
   },
   listen: async () => {},
-  close: () => {},
+  onClose: () => {},
+  minimize: () => console.log('minimize'),
+  quit: () => console.log('quit'),
 };

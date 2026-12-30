@@ -59,6 +59,11 @@ fn save(settings: Settings, app: State<App>) -> Result<View, Wrong> {
     Ok(app.view())
 }
 
+#[tauri::command]
+fn quit(app: AppHandle) {
+    app.exit(0);
+}
+
 fn show_status(app: &AppHandle, status: Status) {
     let state = app.state::<App>();
     if *state.status.lock().unwrap() == status { return }
@@ -147,7 +152,7 @@ pub fn run() {
             status: Mutex::new(Status { phase: Phase::Starting, running: vec![] }),
             want,
         })
-        .invoke_handler(tauri::generate_handler![view, save])
+        .invoke_handler(tauri::generate_handler![view, save, quit])
         .setup(move |app| {
             let items = [
                 MenuItem::with_id(app, "open", "Open Natback", true, None::<&str>)?,

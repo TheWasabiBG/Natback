@@ -4,8 +4,9 @@
   import { flip, isDark, onSystemChange } from './theme.js';
 
   let view = $state(null);
-  let page = $state('main'); // main, servers, edit, settings
+  let page = $state('main'); // main, servers, edit, settings, close
   let back = 'main';
+  let closing = 'main'; // the page the close page was opened on
   const from = {}; // what was pressed on each page, so the keyboard returns to it
   let draft = $state({ index: -1, name: '', address: '', ports: '' });
   let wrong = $state(null);
@@ -19,7 +20,7 @@
   let tipWarm = 0; // until then, the next tip shows at once
 
   const set = $derived(view?.settings);
-  const title = $derived({ main: 'Natback', servers: 'Servers', settings: 'Settings', edit: draft.index < 0 ? 'Add server' : 'Edit server' }[page]);
+  const title = $derived({ main: 'Natback', servers: 'Servers', settings: 'Settings', close: 'Close Natback?', edit: draft.index < 0 ? 'Add server' : 'Edit server' }[page]);
   const count = $derived(set?.servers.filter((s) => s.on).length ?? 0);
   const said = $derived.by(() => {
     if (!set) return {};
@@ -36,6 +37,7 @@
     }[view.phase] ?? { busy: true, head: 'Turning on…', text: 'This takes a few seconds.' };
   });
 
+  backend.onClose(askClose);
   backend.listen((v) => (view = v)).then(() => backend.view()).then((v) => (view = v));
 
   async function save(change) {
@@ -52,14 +54,14 @@
   }
   const many = (ports) => /[-,]/.test(ports);
   async function go(to) {
-    const deeper = page === 'main' || to === 'edit';
+    const deeper = page !== 'close' && (page === 'main' || to === 'edit' || to === 'close');
     if (deeper) from[page] = document.activeElement?.dataset.key;
     [page, wrong, sure, way] = [to, null, false, deeper ? 'forward' : 'backward'];
     await tick();
     const find = (key) => document.querySelector(`[data-key="${key}"]`);
     if (!deeper) (find(from[to]) ?? find('add'))?.focus();
     else if (to === 'edit' && draft.index < 0) document.getElementById('name').focus();
-    else find('back').focus();
+    else find(to === 'close' ? 'minimize' : 'back').focus();
     tipOff();
   }
   function shake(box) {
@@ -105,10 +107,16 @@
     const { index } = draft;
     if (await save((s) => s.servers.splice(index, 1))) go(back);
   }
+  function askClose() {
+    if (page === 'close') return;
+    closing = page;
+    go('close');
+  }
+  const before = () => ({ edit: back, close: closing })[page] ?? 'main';
   function key(e) {
     if (e.key !== 'Escape') return;
-    if (page === 'main') backend.close();
-    else go(page === 'edit' ? back : 'main');
+    if (page === 'main') backend.minimize();
+    else go(before());
   }
   function stateOf(i) {
     const r = view.running[i];
@@ -177,12 +185,12 @@
 {/snippet}
 
 <header class="bar" data-tauri-drag-region>
-  {#if page !== 'main'}
-    <button class="icon-btn" data-key="back" aria-label="Back" data-tip="Back" onclick={() => go(page === 'edit' ? back : 'main')}>
+  {#if page !== 'main' && page !== 'close'}
+    <button class="icon-btn" data-key="back" aria-label="Back" data-tip="Back" onclick={() => go(before())}>
       <svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5" /></svg>
     </button>
   {/if}
-  <h1 class={{ nudge: page === 'main' }}>{title}</h1>
+  <h1 class={{ nudge: page === 'main' || page === 'close' }}>{title}</h1>
   {#if page === 'main'}
     <button class="icon-btn" aria-label={other} data-tip={other} onclick={() => flip(() => { dark = isDark(); return tick(); })}>
       <svg class={['theme-icon', { sun: dark }]} viewBox="0 0 16 16"><path class="body" />
@@ -192,16 +200,22 @@
       <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>
     </button>
   {/if}
-  <button class="icon-btn" aria-label="Close. Natback stays by the clock." data-tip="Close" onclick={() => backend.close()}>
+  <button class="icon-btn" data-key="close" aria-label={page === 'close' ? 'Go back' : 'Close'} data-tip={page === 'close' ? 'Go back' : 'Close'} onclick={() => (page === 'close' ? go(closing) : askClose())}>
     <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
   </button>
 </header>
 
 {#if tip}<div class="tip" style={tip.style} aria-hidden="true">{tip.text}</div>{/if}
 
-{#if set}
+{#if set || page === 'close'}
   {#key page}<main class={way}>
-    {#if page === 'edit'}
+    {#if page === 'close'}
+      <div class="power leave">
+        <p class="hint">{set?.on ? 'Quit switches Natback off. Minimize keeps it running by the clock.' : 'Minimize keeps Natback by the clock.'}</p>
+        <button class="btn pill quit" onclick={() => backend.quit()}>Quit</button>
+        <button class="btn btn-ghost pill" data-key="minimize" onclick={() => backend.minimize()}>Minimize</button>
+      </div>
+    {:else if page === 'edit'}
       <form onsubmit={submit} novalidate>
         {@render field('name', 'Name', '', 'Astroneer')}
         {@render field('address', 'Home address', 'The address of the PC the server runs on.', '192.168.1.20')}
@@ -222,7 +236,6 @@
           {@render toggle('Advanced', set.advanced, (n) => (n.advanced = !n.advanced))}</div>
       </div>
       {#if wrong}{@render problem()}{/if}
-      <p class="hint">To quit, right-click Natback by the clock.</p>
     {:else if page === 'servers'}
       {@render list()}
     {:else if !set.servers.length}

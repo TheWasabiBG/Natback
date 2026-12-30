@@ -1,4 +1,4 @@
-**New in this version:** a calmer icon, white on slate grey. Everything else is the same as in 0.2.0.
+**New in this version:** the X now opens a page where you choose between Minimize and Quit.
 
 **Download the `setup.exe` file below** and run it on the PC you play on, not on the server. If you already have Natback, quit it by the clock first, then run this one over it.
 

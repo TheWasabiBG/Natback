@@ -6,7 +6,10 @@ const real = {
   view: () => invoke('view'),
   save: (settings) => invoke('save', { settings }),
   listen: (fn) => listen('view', (e) => fn(e.payload)),
-  close: () => getCurrentWindow().close(),
+  // Alt+F4 asks first, like the button. Minimizing lets go of the window; the app stays in the tray.
+  onClose: (ask) => getCurrentWindow().onCloseRequested((e) => { e.preventDefault(); ask(); }),
+  minimize: () => getCurrentWindow().destroy(),
+  quit: () => invoke('quit'),
 };
 
 // `npm run dev` in a browser has no app behind it, so it gets a pretend one. Not in the built app.

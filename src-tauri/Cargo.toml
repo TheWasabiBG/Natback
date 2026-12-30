@@ -1,6 +1,6 @@
 [package]
 name = "natback"
-version = "0.2.1"
+version = "0.2.2"
 description = "Join your own game server from inside your own home"
 license = "MIT"
 edition = "2021"
