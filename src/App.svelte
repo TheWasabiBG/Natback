@@ -185,8 +185,8 @@
   <h1 class={{ nudge: page === 'main' }}>{title}</h1>
   {#if page === 'main'}
     <button class="icon-btn" aria-label={other} data-tip={other} onclick={() => flip(() => { dark = isDark(); return tick(); })}>
-      <svg viewBox="0 0 16 16">{#if dark}<circle cx="8" cy="8" r="2.8" /><path d="M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.4 3.4l.7.7M11.9 11.9l.7.7M3.4 12.6l.7-.7M11.9 4.1l.7-.7" />
-        {:else}<path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z" />{/if}</svg>
+      <svg class={['theme-icon', { sun: dark }]} viewBox="0 0 16 16"><path class="body" />
+        <path class="rays" d="M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.4 3.4l.7.7M11.9 11.9l.7.7M3.4 12.6l.7-.7M11.9 4.1l.7-.7" /></svg>
     </button>
     <button class="icon-btn" data-key="settings" aria-label="Settings" data-tip="Settings" onclick={() => go('settings')}>
       <svg viewBox="0 0 16 16"><path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="2" /><circle cx="6" cy="11" r="2" /></svg>

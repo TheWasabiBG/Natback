@@ -88,7 +88,18 @@ main.backward { animation: enter var(--t-base) var(--ease-out); --from: -16px; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
   animation-duration: var(--t-large); animation-timing-function: var(--ease-in-out);
 }
-.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+.theme-switching :not(.theme-icon, .theme-icon *), .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+
+/* The theme button: the moon grows into a sun and back. Both shapes have the same points, so one can turn into the other.
+   It is kept out of the fading picture, or a faint old icon would show behind it. */
+.theme-icon { view-transition-name: theme-icon; }
+::view-transition-old(theme-icon) { display: none; }
+::view-transition-new(theme-icon) { animation: none; }
+.icon-btn .theme-icon { transition: color var(--t-large) var(--ease-in-out), stroke-width var(--t-fast), filter var(--t-fast), scale var(--t-fast) var(--ease-out); }
+.theme-icon .body { d: path("M13.5 9.6C11.5 10.13 9.37 9.56 7.9 8.1C6.44 6.63 5.87 4.5 6.4 2.5C4.4 3.03 2.83 4.6 2.29 6.6C1.76 8.6 2.33 10.74 3.8 12.2C5.26 13.67 7.4 14.24 9.4 13.71C11.4 13.17 12.97 11.6 13.5 9.6Z"); transition: d var(--t-large) var(--ease-in-out); }
+.theme-icon.sun .body { d: path("M10.71 8.72C10.96 7.76 10.69 6.73 9.98 6.02C9.27 5.31 8.24 5.04 7.28 5.29C6.31 5.55 5.56 6.31 5.3 7.27C5.04 8.24 5.31 9.27 6.02 9.98C6.73 10.69 7.76 10.96 8.73 10.7C9.69 10.44 10.45 9.69 10.71 8.72Z"); }
+.theme-icon .rays { transform-origin: 8px 8px; scale: 0.4; rotate: -60deg; opacity: 0; transition: scale var(--t-large) var(--ease-in-out), rotate var(--t-large) var(--ease-in-out), opacity var(--t-large) var(--ease-in-out); }
+.theme-icon.sun .rays { scale: 1; rotate: none; opacity: 1; }
 
 /* Scrollbars are hidden, so a list that goes on fades out at its end. */
 @supports (animation-timeline: scroll()) {
